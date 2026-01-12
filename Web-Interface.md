@@ -21,6 +21,7 @@ Then access: `http://127.0.0.1:4748`
 The web interface provides:
 
 - Unified timeline of memories and prompts
+- User profile viewer with changelog
 - Prompt-memory linking with visual indicators
 - Memory browser with search and filters
 - Memory editor for inline editing
@@ -38,7 +39,8 @@ The web interface provides:
 
 **Tab System**:
 - **Project Timeline**: Project-scoped memories + all prompts
-- **User Timeline**: User-scoped memories only
+- **User Timeline**: User-scoped memories only (deprecated in v2.2+)
+- **Profile**: User profile viewer (new in v2.2)
 
 **Visual Distinction**:
 - Memory cards: Green border (`#00ff00`)
@@ -49,6 +51,37 @@ The web interface provides:
 - Arrow shows prompt→memory relationship
 - Click linked badge to navigate to linked item
 - Cascade delete option for linked pairs
+
+**Timeline Sorting** (improved in v2.2):
+- Linked prompt-memory pairs grouped together
+- Pairs sorted by memory creation time
+- Standalone items sorted separately
+- Maintains chronological context
+
+### User Profile Viewer
+
+**New in v2.2**: View structured user profile with changelog.
+
+**Profile Display**:
+- **Preferences**: With confidence scores and evidence
+- **Patterns**: With frequency tracking
+- **Workflows**: With step sequences
+- **Skill Level**: Overall and per-domain assessment
+- **Metadata**: Version, last analyzed, total prompts
+
+**Changelog**:
+- View profile version history
+- See what changed in each update
+- Access previous profile snapshots
+- Track learning progress over time
+
+**Actions**:
+- Refresh profile (force analysis)
+- View changelog entries
+- Inspect profile snapshots
+- Export profile data
+
+See [User Profile System](User-Profile) for complete details.
 
 ### Memory Browser
 
@@ -324,7 +357,7 @@ Change embedding model dimensions.
 
 **Memory Counts**:
 - Total memories
-- User scope memories
+- User scope memories (deprecated in v2.2+)
 - Project scope memories
 - Pinned memories
 
@@ -332,6 +365,11 @@ Change embedding model dimensions.
 - Total prompts
 - Captured prompts
 - Linked prompts
+
+**User Profile** (new in v2.2):
+- Profile version
+- Total prompts analyzed
+- Last analysis timestamp
 
 **Storage**:
 - Database size
@@ -573,7 +611,8 @@ Use timeline to understand conversation context.
 
 ## Next Steps
 
+- [User Profile System](User-Profile) - Structured learning system
 - [Memory Operations](Memory-Operations) - Use the memory tool
 - [Auto-Capture System](Auto-Capture-System) - Automatic memory extraction
-- [API Reference](API-Reference) - REST API documentation
+- [Configuration Guide](Configuration-Guide) - Configure settings
 - [Troubleshooting](Troubleshooting) - Common issues

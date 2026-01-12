@@ -20,14 +20,28 @@ The memory tool provides 9 modes for managing persistent memory:
 
 Store new information with scope and metadata.
 
+**⚠️ Deprecation Notice (v2.2+)**: User-scoped `add` is deprecated. Use the [User Profile System](User-Profile) instead, which automatically learns from your prompts.
+
 ### Basic Usage
 
+**Project-scoped** (still supported):
 ```typescript
+memory({
+  mode: "add",
+  content: "This project uses React 18 with Vite",
+  scope: "project"
+})
+```
+
+**User-scoped** (deprecated):
+```typescript
+// ❌ No longer works in v2.2+
 memory({
   mode: "add",
   content: "User prefers TypeScript over JavaScript",
   scope: "user"
 })
+// Returns error: "User-scoped memories are deprecated"
 ```
 
 ### With Type
@@ -45,7 +59,7 @@ memory({
 
 - `mode`: `"add"` (required)
 - `content`: Memory content (required)
-- `scope`: `"user"` or `"project"` (required)
+- `scope`: `"project"` only (required) - `"user"` deprecated in v2.2+
 - `type`: Memory type (optional)
 
 ### Memory Types
@@ -63,18 +77,7 @@ Common types (flexible string):
 
 ### Examples
 
-User preference:
-
-```typescript
-memory({
-  mode: "add",
-  content: "Always use double quotes for strings",
-  scope: "user",
-  type: "preference"
-})
-```
-
-Project architecture:
+**Project architecture**:
 
 ```typescript
 memory({
@@ -85,7 +88,7 @@ memory({
 })
 ```
 
-Bug fix:
+**Bug fix**:
 
 ```typescript
 memory({
@@ -95,6 +98,10 @@ memory({
   type: "bug-fix"
 })
 ```
+
+**User preferences** (use profile system instead):
+
+For user preferences, the system now automatically learns from your prompts. See [User Profile System](User-Profile) for details.
 
 ## Search Memory
 
@@ -158,7 +165,9 @@ memory({
 
 ## View Profile
 
-Display user profile with preferences and patterns.
+Display structured user profile with preferences, patterns, workflows, and skill assessment.
+
+**🆕 New in v2.2**: Profile structure completely redesigned. See [User Profile System](User-Profile) for full details.
 
 ### Basic Usage
 
@@ -166,36 +175,108 @@ Display user profile with preferences and patterns.
 memory({ mode: "profile" })
 ```
 
-### Profile Contents
+### Profile Structure (v2.2+)
 
 The profile includes:
 
-**Static Information**:
-- User ID
-- Creation date
-- Total memories
-
-**Dynamic Patterns** (extracted from memories):
-- Coding preferences
+**Preferences** (with confidence scores):
+- Code style preferences
+- Communication preferences
 - Tool preferences
-- Communication style
-- Work patterns
-- Technical knowledge
+- Evidence-backed with example prompts
+
+**Patterns** (with frequency tracking):
+- Recurring topics
+- Problem domains
+- Technical interests
+
+**Workflows**:
+- Development sequences
+- Habits and processes
+- Learning style
+
+**Skill Level**:
+- Overall assessment (beginner/intermediate/advanced)
+- Per-domain assessments
+
+**Metadata**:
+- Version number
+- Last analyzed timestamp
+- Total prompts analyzed
 
 ### Parameters
 
 - `mode`: `"profile"` (required)
 
-### Example Output
+### Example Output (v2.2+)
 
+```json
+{
+  "success": true,
+  "profile": {
+    "preferences": [
+      {
+        "category": "Code Style",
+        "description": "Prefers TypeScript over JavaScript",
+        "confidence": 0.9,
+        "evidence": ["Can we use TypeScript?", "Add TS types here"],
+        "lastUpdated": 1736668800000
+      }
+    ],
+    "patterns": [
+      {
+        "category": "Technical Domain",
+        "description": "Frequently works on authentication",
+        "frequency": 15,
+        "lastSeen": 1736668800000
+      }
+    ],
+    "workflows": [
+      {
+        "description": "Usually asks for tests after implementation",
+        "steps": ["Implement feature", "Request tests", "Review coverage"],
+        "frequency": 10
+      }
+    ],
+    "skillLevel": {
+      "overall": "intermediate",
+      "domains": {
+        "typescript": "advanced",
+        "docker": "beginner"
+      }
+    },
+    "version": 5,
+    "lastAnalyzed": "2026-01-12T10:30:00Z",
+    "totalPromptsAnalyzed": 50
+  }
+}
 ```
-User Profile:
-- Prefers TypeScript over JavaScript
-- Uses React for frontend development
-- Follows functional programming patterns
-- Prefers double quotes for strings
-- Uses Prettier for code formatting
+
+### Migration from v2.1
+
+**Old structure** (v2.1 and earlier):
+```json
+{
+  "profile": {
+    "static": ["fact1", "fact2"],
+    "dynamic": ["fact3", "fact4"]
+  }
+}
 ```
+
+**New structure** (v2.2+):
+```json
+{
+  "profile": {
+    "preferences": [{...}],
+    "patterns": [{...}],
+    "workflows": [{...}],
+    "skillLevel": {...}
+  }
+}
+```
+
+See [User Profile System](User-Profile) for complete migration guide.
 
 ## List Memories
 

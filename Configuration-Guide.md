@@ -10,6 +10,26 @@ Format: JSONC (JSON with comments)
 
 The configuration file is automatically created on first run with default values.
 
+## Breaking Changes (v2.2)
+
+**User Profile System**:
+
+User-scoped memories are deprecated in favor of structured user profiles.
+
+**New Options**:
+- `userProfileMaxPreferences`
+- `userProfileMaxPatterns`
+- `userProfileMaxWorkflows`
+- `userProfileConfidenceDecayDays`
+- `userProfileChangelogRetentionCount`
+
+**Behavior Changes**:
+- `memory({ mode: "add", scope: "user" })` now returns error
+- `memory({ mode: "profile" })` returns new structure
+- User learning creates structured profile instead of individual memories
+
+**Migration**: Existing user memories remain readable. Update code to use new profile structure.
+
 ## Breaking Changes (v2.0)
 
 **Removed Options** (no longer supported):
@@ -52,6 +72,11 @@ The configuration file is automatically created on first run with default values
   "memoryApiUrl": "https://api.openai.com/v1",
   "memoryApiKey": "",
   "userMemoryAnalysisInterval": 10,
+  "userProfileMaxPreferences": 20,
+  "userProfileMaxPatterns": 15,
+  "userProfileMaxWorkflows": 10,
+  "userProfileConfidenceDecayDays": 30,
+  "userProfileChangelogRetentionCount": 5,
   "autoCaptureMaxIterations": 5,
   "autoCaptureIterationTimeout": 30000,
   "similarityThreshold": 0.6,
@@ -402,7 +427,84 @@ Timeout per iteration in milliseconds.
 ```jsonc
 {
   "autoCaptureIterationTimeout": 30000
-}\n
+}
+```
+
+### userProfileMaxPreferences
+
+**Type**: `number`  
+**Default**: `20`
+
+Maximum number of preferences to keep in user profile.
+
+```jsonc
+{
+  "userProfileMaxPreferences": 20
+}
+```
+
+Preferences are sorted by confidence score. Lower-confidence preferences are removed when limit is exceeded.
+
+### userProfileMaxPatterns
+
+**Type**: `number`  
+**Default**: `15`
+
+Maximum number of patterns to keep in user profile.
+
+```jsonc
+{
+  "userProfileMaxPatterns": 15
+}
+```
+
+Patterns are sorted by frequency. Less frequent patterns are removed when limit is exceeded.
+
+### userProfileMaxWorkflows
+
+**Type**: `number`  
+**Default**: `10`
+
+Maximum number of workflows to keep in user profile.
+
+```jsonc
+{
+  "userProfileMaxWorkflows": 10
+}
+```
+
+Workflows are sorted by frequency. Less frequent workflows are removed when limit is exceeded.
+
+### userProfileConfidenceDecayDays
+
+**Type**: `number`  
+**Default**: `30`
+
+Days before preference confidence starts to decay.
+
+```jsonc
+{
+  "userProfileConfidenceDecayDays": 30
+}
+```
+
+Preferences not reinforced within this period will gradually lose confidence and may be removed.
+
+### userProfileChangelogRetentionCount
+
+**Type**: `number`  
+**Default**: `5`
+
+Number of profile versions to keep in changelog.
+
+```jsonc
+{
+  "userProfileChangelogRetentionCount": 5
+}
+```
+
+Older versions are automatically cleaned up. Useful for debugging and rollback.
+
 ## Maintenance Settings
 
 ### autoCleanupEnabled
