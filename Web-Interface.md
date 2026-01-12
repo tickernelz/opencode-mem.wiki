@@ -20,32 +20,63 @@ Then access: `http://127.0.0.1:4748`
 
 The web interface provides:
 
+- Unified timeline of memories and prompts
+- Prompt-memory linking with visual indicators
 - Memory browser with search and filters
 - Memory editor for inline editing
-- Bulk operations for multiple memories
+- Bulk operations for multiple items
+- Cascade delete for linked items
 - Maintenance tools (cleanup, deduplication, migration)
 - Statistics dashboard
 - Real-time updates
 
 ## Main Features
 
+### Unified Timeline
+
+**New in v2.0**: Browse memories and prompts together in a single timeline.
+
+**Tab System**:
+- **Project Timeline**: Project-scoped memories + all prompts
+- **User Timeline**: User-scoped memories only
+
+**Visual Distinction**:
+- Memory cards: Green border (`#00ff00`)
+- Prompt cards: Blue border (`#00ccff`)
+- Linked badge: Magenta with pulse animation (`#ff00ff`)
+
+**Link Indicators**:
+- Arrow shows prompt→memory relationship
+- Click linked badge to navigate to linked item
+- Cascade delete option for linked pairs
+
 ### Memory Browser
 
 **View All Memories**:
 - Paginated list of all memories
-- Sort by date, relevance, or pinned status
+- Sort by date (newest first)
 - Filter by scope, type, or tags
 - Search by keyword or similarity
 
 **Memory Cards**:
 
 Each memory displays:
-- Content preview
+- Content preview (markdown rendered)
 - Scope badge (user/project)
 - Type label
 - Creation date
 - Pin status
+- Linked prompt indicator (if linked)
 - Action buttons (edit, delete, pin)
+
+**Prompt Cards**:
+
+Each prompt displays:
+- Prompt text preview
+- Captured status badge
+- Creation date
+- Linked memory indicator (if linked)
+- Action buttons (delete)
 
 ### Search
 
@@ -59,20 +90,13 @@ authentication JWT
 
 Searches for memories containing "authentication" or "JWT".
 
-**Vector Search**:
+**Clear Search**:
 
-Use natural language queries:
-
-```
-How does authentication work in this project?
-```
-
-Returns semantically similar memories.
+Click "Clear" button to reset search.
 
 **Search Options**:
 - Scope filter (all, user, project)
-- Similarity threshold slider
-- Result limit
+- Real-time search as you type
 
 ### Filters
 
@@ -90,9 +114,9 @@ Returns semantically similar memories.
 - Multiple tag selection
 
 **By Status**:
-- All memories
+- All items
 - Pinned only
-- Unpinned only
+- Linked only
 
 ### Memory Editor
 
@@ -104,8 +128,8 @@ Returns semantically similar memories.
 4. Click "Save" to update
 
 **Editable Fields**:
-- Content (text area)
-- Scope (dropdown)
+- Content (text area with markdown support)
+- Scope (dropdown: user/project)
 - Type (text input)
 - Tags (comma-separated)
 - Pinned status (checkbox)
@@ -117,21 +141,19 @@ Returns semantically similar memories.
 
 ### Bulk Operations
 
-**Select Multiple Memories**:
+**Select Multiple Items**:
 
-1. Click checkbox on memory cards
-2. Select multiple memories
+1. Click checkbox on memory/prompt cards
+2. Select multiple items (mixed types supported)
 3. Choose bulk action
 
 **Available Actions**:
-- Delete selected
+- Delete selected (with cascade option)
 - Export selected (JSON)
-- Change scope
-- Add tags
 
 **Select All**:
 
-Click "Select All" to select all visible memories.
+Click "Select All" to select all visible items on current page.
 
 ### Pin Memories
 
@@ -143,27 +165,60 @@ Click pin icon on memory card to mark as important.
 - Appear at top of list
 - Highlighted with pin icon
 - Excluded from auto-cleanup
-- Higher priority in search
+- Protected from deletion during cleanup
 
 **Unpin**:
 
 Click pin icon again to unpin.
 
-### Delete Memories
+### Delete Operations
 
 **Delete Single Memory**:
 
 Click delete icon on memory card.
 
+**Delete Single Prompt**:
+
+Click delete icon on prompt card.
+
+**Cascade Delete**:
+
+When deleting a memory or prompt that has a link:
+- Option to delete linked item together
+- Checkbox: "Also delete linked prompt/memory"
+- Prevents orphaned data
+
 **Delete Multiple**:
 
-1. Select memories using checkboxes
+1. Select items using checkboxes
 2. Click "Delete Selected"
-3. Confirm deletion
+3. Choose cascade option (if applicable)
+4. Confirm deletion
 
 **Confirmation**:
 
 Deletion requires confirmation to prevent accidents.
+
+### Pagination
+
+**Top and Bottom Controls**:
+- Previous/Next buttons
+- Page number display
+- Jump to page input
+- Items per page selector
+
+**Default**: 20 items per page
+
+### Auto-Refresh
+
+**Automatic Updates**:
+- Refreshes every 30 seconds
+- Updates timeline without page reload
+- Preserves current page and filters
+
+**Manual Refresh**:
+
+Click refresh button to update immediately.
 
 ## Maintenance Tools
 
@@ -177,6 +232,7 @@ Remove old memories based on retention period.
 - Retention days (default: 30)
 - Dry run mode (preview without deleting)
 - Exclude pinned memories
+- Exclude linked memories
 
 **Process**:
 
@@ -190,7 +246,13 @@ Remove old memories based on retention period.
 - Total memories scanned
 - Memories to delete
 - Memories deleted (if not dry run)
-- Excluded memories (pinned)
+- Pinned memories skipped
+- Linked memories skipped
+
+**Protection**:
+- Pinned memories are never deleted
+- Memories linked to prompts are protected
+- User confirmation required
 
 ### Deduplication
 
@@ -256,7 +318,7 @@ Change embedding model dimensions.
 
 ## Statistics Dashboard
 
-**Access**: Click "Statistics" tab
+**Access**: View statistics in sidebar
 
 **Metrics Displayed**:
 
@@ -265,6 +327,11 @@ Change embedding model dimensions.
 - User scope memories
 - Project scope memories
 - Pinned memories
+
+**Prompt Counts**:
+- Total prompts
+- Captured prompts
+- Linked prompts
 
 **Storage**:
 - Database size
@@ -276,34 +343,28 @@ Change embedding model dimensions.
 - Memories created
 - Last capture time
 
-**Search Performance**:
-- Average search time
-- Total searches
-- Cache hit rate
+## Markdown Rendering
 
-## Settings
+**GitHub-Flavored Markdown**:
+- Headers, lists, code blocks
+- Tables, links, images
+- Syntax highlighting for code
+- XSS protection with DOMPurify
 
-**Access**: Click "Settings" tab
+**Code Blocks**:
 
-**Configurable Options**:
+```javascript
+function example() {
+  return "Syntax highlighted";
+}
+```
 
-**Display**:
-- Memories per page
-- Sort order
-- Theme (light/dark)
+**Tables**:
 
-**Search**:
-- Default similarity threshold
-- Default result limit
-- Search mode (text/vector)
-
-**Auto-Refresh**:
-- Enable/disable
-- Refresh interval
-
-**Export/Import**:
-- Export all memories (JSON)
-- Import memories from file
+| Feature | Status |
+|---------|--------|
+| Linking | ✓ |
+| Timeline | ✓ |
 
 ## Keyboard Shortcuts
 
@@ -336,6 +397,7 @@ The web interface uses REST API endpoints:
 
 **GET /api/memories**:
 - List memories with filters
+- `includePrompts=true` for unified timeline
 
 **POST /api/memories**:
 - Create new memory
@@ -345,6 +407,11 @@ The web interface uses REST API endpoints:
 
 **DELETE /api/memories/:id**:
 - Delete memory
+- `cascade=true` to delete linked prompt
+
+**DELETE /api/prompts/:id**:
+- Delete prompt
+- `cascade=true` to delete linked memory
 
 **POST /api/search**:
 - Vector search
@@ -390,7 +457,7 @@ Look for errors in OpenCode logs.
 
 **Reduce Result Limit**:
 
-Lower the number of memories displayed per page.
+Lower the number of items displayed per page.
 
 **Increase Similarity Threshold**:
 
@@ -427,6 +494,20 @@ ls -la ~/.opencode-mem/data/
 **Restart Server**:
 
 Restart OpenCode to reload configuration.
+
+### Links Not Showing
+
+**Check Database Schema**:
+
+Ensure `user_prompts.linked_memory_id` column exists.
+
+**Check API Response**:
+
+Verify `includePrompts=true` parameter is set.
+
+**Refresh Page**:
+
+Hard refresh (Ctrl+Shift+R) to clear cache.
 
 ## Best Practices
 
@@ -476,8 +557,23 @@ Export memories before running migration.
 
 Check statistics regularly to track growth.
 
+### Linking
+
+**Review Links**:
+
+Periodically check prompt-memory links for accuracy.
+
+**Use Cascade Delete**:
+
+Delete linked pairs together to maintain consistency.
+
+**Timeline View**:
+
+Use timeline to understand conversation context.
+
 ## Next Steps
 
 - [Memory Operations](Memory-Operations) - Use the memory tool
+- [Auto-Capture System](Auto-Capture-System) - Automatic memory extraction
 - [API Reference](API-Reference) - REST API documentation
 - [Troubleshooting](Troubleshooting) - Common issues

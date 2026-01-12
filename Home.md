@@ -2,6 +2,19 @@
 
 Welcome to the OpenCode Memory documentation. This wiki provides comprehensive guides for installation, configuration, and usage of the persistent memory system for AI coding agents.
 
+## What's New in v2.0
+
+**Major Changes**:
+- **Prompt-Based Auto-Capture**: Replaced token-based system with simpler prompt-based approach
+- **Unified Timeline**: Browse memories and prompts together with visual linking
+- **Prompt-Memory Linking**: Bidirectional links between prompts and generated memories
+- **User Learning System**: Analyzes user patterns from conversation history
+- **Multi-Provider AI**: Support for OpenAI, Anthropic, and OpenAI-compatible APIs
+- **Cascade Delete**: Delete linked prompt-memory pairs together
+- **Protected Cleanup**: Linked memories are protected from auto-deletion
+
+**Breaking Changes**: See [Configuration Guide](Configuration-Guide#breaking-changes-v20) for migration instructions.
+
 ## Quick Navigation
 
 ### Getting Started
@@ -16,12 +29,10 @@ Welcome to the OpenCode Memory documentation. This wiki provides comprehensive g
 
 ### Advanced Topics
 - [Embedding Models](Embedding-Models) - Local and API-based models
-- [Database Architecture](Database-Architecture) - Sharding and vector search
-- [API Reference](API-Reference) - REST API documentation
+- [Performance Tuning](Performance-Tuning) - Optimization strategies
 
 ### Maintenance
 - [Troubleshooting](Troubleshooting) - Common issues and solutions
-- [Performance Tuning](Performance-Tuning) - Optimization strategies
 
 ## What is OpenCode Memory?
 
@@ -31,8 +42,11 @@ OpenCode Memory is a plugin that provides AI coding agents with persistent memor
 
 - **Dual Scopes**: Separate user-level and project-level memory contexts
 - **Vector Search**: Fast similarity-based retrieval
+- **Unified Timeline**: Browse memories and prompts together
+- **Prompt Linking**: Track memory origins with bidirectional links
 - **Web Interface**: Full-featured UI for memory management
-- **Auto-Capture**: Intelligent background memory extraction
+- **Auto-Capture**: Intelligent prompt-based memory extraction
+- **User Learning**: Batch analysis of user patterns and preferences
 - **Local-First**: All data stored on your machine
 - **Zero Config**: Works out of the box with sensible defaults
 

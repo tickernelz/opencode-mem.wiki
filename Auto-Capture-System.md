@@ -4,43 +4,91 @@ Comprehensive guide to automatic memory extraction from conversations.
 
 ## Overview
 
-The auto-capture system automatically extracts important information from conversations using AI, eliminating the need for manual memory creation.
+The auto-capture system automatically extracts important information from conversations using AI. **Version 2.0 introduces a prompt-based system replacing the previous token-based approach.**
+
+## Breaking Changes
+
+**Token-based auto-capture has been removed.** The following configuration options are no longer supported:
+
+- `autoCaptureTokenThreshold`
+- `autoCaptureMinTokens`
+- `autoCaptureMaxMemories`
+- `autoCaptureSummaryMaxLength`
+- `autoCaptureContextWindow`
+
+**Migration required**: Remove these options from your configuration file.
 
 ## How It Works
 
 ### Process Flow
 
-1. **Monitor Conversation**: Tracks token count in real-time
-2. **Trigger Detection**: Activates when threshold is reached
-3. **Context Analysis**: Analyzes recent messages using AI
-4. **Memory Extraction**: Identifies important information
-5. **Scope Assignment**: Determines user vs project scope
-6. **Storage**: Saves memories to database
-7. **Background Processing**: Runs without blocking conversation
+1. **Session Idle Detection**: Triggers when conversation pauses
+2. **Prompt Analysis**: Analyzes last uncaptured user prompt and AI response
+3. **Memory Extraction**: AI identifies important information
+4. **Scope Assignment**: Determines user vs project scope
+5. **Prompt Linking**: Creates bidirectional link between prompt and memory
+6. **Skip Logic**: Non-technical conversations are skipped and prompts deleted
+7. **Context Continuity**: Includes previous project memory for context
+8. **Background Processing**: Runs without blocking conversation
 
-### Token-Based Triggering
+### Prompt-Based Triggering
 
-**Threshold System**:
-- Monitors cumulative token count
-- Triggers at configurable threshold (default: 10,000 tokens)
-- Resets counter after capture
-- Prevents premature captures with minimum threshold
+**How It Differs from Token-Based**:
 
-**Why Token-Based**:
-- Ensures sufficient context
-- Prevents excessive API calls
-- Balances cost and coverage
-- Adapts to conversation length
+- **Old**: Monitored cumulative token count, triggered at threshold
+- **New**: Triggers on session idle, analyzes single prompt-response pair
+- **Benefits**: Simpler, more predictable, lower cost, better quality
+
+**Why Prompt-Based**:
+
+- Ensures each prompt gets analyzed individually
+- Prevents missing important information between captures
+- Reduces API costs (analyzes less context)
+- Creates clear prompt-memory relationships
+- Easier to understand and debug
+
+### Skip Logic
+
+The system automatically skips non-technical conversations:
+
+- AI returns `type: "skip"` for casual/non-technical content
+- Prompt is deleted from database
+- No memory is created
+- Keeps database clean and focused
+
+**Examples of Skipped Content**:
+- Greetings and casual chat
+- Simple questions with no learning value
+- Off-topic discussions
+- Repetitive queries
+
+### Context Continuity
+
+Each capture includes the previous project memory for context:
+
+```markdown
+# Previous Project Memory
+
+[Content of last project memory]
+
+---
+
+# Current Conversation
+
+User: [prompt]
+Assistant: [response]
+```
+
+Horizontal rules (`---`) separate sections for clear AI parsing.
 
 ## Configuration
 
 ### Required Settings
 
-Auto-capture requires API credentials:
-
 ```jsonc
 {
   "autoCaptureEnabled": true,
+  "memoryProvider": "openai-chat",
   "memoryModel": "gpt-4",
   "memoryApiUrl": "https://api.openai.com/v1",
   "memoryApiKey": "sk-your-api-key-here"
@@ -51,11 +99,9 @@ Auto-capture requires API credentials:
 
 ```jsonc
 {
-  "autoCaptureTokenThreshold": 10000,
-  "autoCaptureMinTokens": 20000,
-  "autoCaptureMaxMemories": 10,
-  "autoCaptureSummaryMaxLength": 0,
-  "autoCaptureContextWindow": 3
+  "userMemoryAnalysisInterval": 10,
+  "autoCaptureMaxIterations": 5,
+  "autoCaptureIterationTimeout": 30000
 }
 ```
 
@@ -74,6 +120,38 @@ Enable or disable auto-capture.
 }
 ```
 
+### memoryProvider
+
+**Type**: `string`  
+**Default**: `openai-chat`
+
+AI provider for memory extraction.
+
+**Supported Providers**:
+
+```jsonc
+{
+  "memoryProvider": "openai-chat"
+}
+```
+
+```jsonc
+{
+  "memoryProvider": "anthropic"
+}
+```
+
+```jsonc
+{
+  "memoryProvider": "openai-responses"
+}
+```
+
+**Provider Selection**:
+- `openai-chat`: OpenAI Chat Completions API (GPT-4, GPT-3.5)
+- `anthropic`: Anthropic Messages API (Claude)
+- `openai-responses`: OpenAI Responses API (experimental)
+
 ### memoryModel
 
 **Type**: `string`  
@@ -81,36 +159,33 @@ Enable or disable auto-capture.
 
 AI model for memory extraction.
 
-**Supported Models**:
+**OpenAI Models**:
 
-OpenAI:
 ```jsonc
 {
+  "memoryProvider": "openai-chat",
   "memoryModel": "gpt-4"
 }
 ```
 
-Anthropic:
+Supported: `gpt-4`, `gpt-4-turbo`, `gpt-3.5-turbo`
+
+**Anthropic Models**:
+
 ```jsonc
 {
-  "memoryModel": "claude-3-opus-20240229",
-  "memoryApiUrl": "https://api.anthropic.com/v1"
+  "memoryProvider": "anthropic",
+  "memoryModel": "claude-3-5-sonnet-20241022"
 }
 ```
 
-Groq:
-```jsonc
-{
-  "memoryModel": "llama-3.1-70b-versatile",
-  "memoryApiUrl": "https://api.groq.com/openai/v1"
-}
-```
+Supported: `claude-3-5-sonnet-20241022`, `claude-3-opus-20240229`, `claude-3-sonnet-20240229`
 
 **Model Selection**:
 - GPT-4: Best quality, higher cost
-- GPT-3.5-Turbo: Good balance
-- Claude-3-Opus: Excellent quality
-- Llama-3.1-70b: Fast, cost-effective
+- GPT-3.5-Turbo: Good balance, lower cost
+- Claude-3.5-Sonnet: Excellent quality, fast
+- Claude-3-Opus: Highest quality, highest cost
 
 ### memoryApiUrl
 
@@ -121,18 +196,21 @@ API endpoint for memory extraction.
 
 **Provider URLs**:
 
+OpenAI:
 ```jsonc
 {
   "memoryApiUrl": "https://api.openai.com/v1"
 }
 ```
 
+Anthropic:
 ```jsonc
 {
   "memoryApiUrl": "https://api.anthropic.com/v1"
 }
 ```
 
+OpenAI-compatible (Groq, etc.):
 ```jsonc
 {
   "memoryApiUrl": "https://api.groq.com/openai/v1"
@@ -160,89 +238,84 @@ Alternatively, set environment variable:
 export OPENAI_API_KEY=sk-your-api-key-here
 ```
 
-### autoCaptureTokenThreshold
-
-**Type**: `number`  
-**Default**: `10000`
-
-Token count to trigger capture.
-
-```jsonc
-{
-  "autoCaptureTokenThreshold": 10000
-}
-```
-
-**Tuning**:
-- Lower (5000): More frequent captures, higher cost
-- Default (10000): Balanced
-- Higher (20000): Less frequent, lower cost
-
-### autoCaptureMinTokens
-
-**Type**: `number`  
-**Default**: `20000`
-
-Minimum total tokens before first capture.
-
-```jsonc
-{
-  "autoCaptureMinTokens": 20000
-}
-```
-
-Prevents premature captures at conversation start.
-
-### autoCaptureMaxMemories
+### userMemoryAnalysisInterval
 
 **Type**: `number`  
 **Default**: `10`
 
-Maximum memories to extract per capture.
+Number of prompts between user learning analysis.
 
 ```jsonc
 {
-  "autoCaptureMaxMemories": 10
+  "userMemoryAnalysisInterval": 10
 }
 ```
 
 **Tuning**:
-- Lower (5): Fewer, more important memories
+- Lower (5): More frequent analysis, higher cost
 - Default (10): Balanced
-- Higher (20): More comprehensive, higher cost
+- Higher (20): Less frequent, lower cost
 
-### autoCaptureSummaryMaxLength
+See [User Learning System](#user-learning-system) below.
+
+### autoCaptureMaxIterations
 
 **Type**: `number`  
-**Default**: `0` (AI decides)
+**Default**: `5`
 
-Maximum length for memory summaries.
+Maximum retry iterations for capture.
 
 ```jsonc
 {
-  "autoCaptureSummaryMaxLength": 200
+  "autoCaptureMaxIterations": 5
 }
 ```
 
-Set to `0` to let AI determine optimal length.
-
-### autoCaptureContextWindow
+### autoCaptureIterationTimeout
 
 **Type**: `number`  
-**Default**: `3`
+**Default**: `30000`
 
-Number of recent messages to analyze.
+Timeout per iteration in milliseconds.
 
 ```jsonc
 {
-  "autoCaptureContextWindow": 3
+  "autoCaptureIterationTimeout": 30000
 }
 ```
 
-**Tuning**:
-- Lower (1-2): Faster, less context
-- Default (3): Balanced
-- Higher (5+): More context, higher cost
+## User Learning System
+
+**Separate from auto-capture**, the user learning system analyzes batches of prompts to identify patterns.
+
+### How It Works
+
+1. Tracks prompts with `user_learning_captured` flag
+2. Triggers after N prompts (default: 10)
+3. Analyzes batch of prompts for patterns
+4. Generates user-scoped memories about:
+   - Coding style preferences
+   - Communication patterns
+   - Tool preferences
+   - Skill level indicators
+5. Independent from prompt-based auto-capture
+
+### Configuration
+
+```jsonc
+{
+  "userMemoryAnalysisInterval": 10
+}
+```
+
+Set to `0` to disable user learning analysis.
+
+### Why Separate?
+
+- User patterns require batch analysis, not per-conversation
+- Different tracking flag prevents data loss
+- Can be disabled independently
+- Different trigger mechanism
 
 ## Usage
 
@@ -251,10 +324,11 @@ Number of recent messages to analyze.
 Once configured, auto-capture runs automatically:
 
 1. Have conversations with the AI agent
-2. System monitors token count
-3. Captures trigger automatically
+2. System monitors session activity
+3. Captures trigger on idle
 4. Memories stored in background
-5. No user interaction required
+5. Prompts linked to memories
+6. No user interaction required
 
 ### Manual Trigger
 
@@ -267,7 +341,7 @@ memory({ mode: "capture-now" })
 Useful for:
 - Capturing important conversation immediately
 - Testing auto-capture configuration
-- Forcing capture before threshold
+- Forcing capture before session end
 
 ### Toggle Auto-Capture
 
@@ -294,9 +368,8 @@ memory({ mode: "auto-capture-stats" })
 Returns:
 - Total captures performed
 - Total memories created
-- Average memories per capture
 - Last capture timestamp
-- Token counts
+- Linked prompts count
 
 ## Memory Extraction
 
@@ -321,31 +394,63 @@ Returns:
 **Factors Affecting Quality**:
 
 1. **Model Selection**: Better models extract more accurately
-2. **Context Window**: More context improves relevance
-3. **Conversation Quality**: Clear discussions yield better memories
-4. **Token Threshold**: Sufficient context ensures completeness
+2. **Conversation Quality**: Clear discussions yield better memories
+3. **Context Continuity**: Previous memory provides better context
+4. **Skip Logic**: Prevents noise from casual conversations
 
 **Optimization**:
 
 For best results:
-- Use GPT-4 or Claude-3-Opus
-- Set context window to 3-5 messages
+- Use GPT-4 or Claude-3.5-Sonnet
 - Maintain clear, structured conversations
 - Provide explicit context when needed
+- Let skip logic filter out noise
+
+## Prompt-Memory Linking
+
+### How It Works
+
+Each captured memory is linked to its source prompt:
+
+- Bidirectional relationship stored in database
+- `user_prompts.linked_memory_id` points to memory
+- Memory metadata includes prompt reference
+- Web interface shows visual link indicators
+
+### Benefits
+
+- Trace memory origin
+- Cascade delete support
+- Timeline view with context
+- Better debugging and auditing
+
+### Cascade Delete
+
+Delete memory and linked prompt together:
+
+```typescript
+DELETE /api/memories/:id?cascade=true
+```
+
+Delete prompt and linked memory together:
+
+```typescript
+DELETE /api/prompts/:id?cascade=true
+```
 
 ## Cost Management
 
 ### Estimating Costs
 
 **Per Capture**:
-- Context window: 3 messages ≈ 1,000 tokens
-- Model call: ~$0.01-0.03 per capture (GPT-4)
-- Frequency: Every 10,000 tokens
+- Single prompt-response pair: ~500-1000 tokens
+- Model call: ~$0.005-0.015 per capture (GPT-4)
+- Frequency: Per conversation session
 
 **Monthly Estimate**:
-- Active usage: 100,000 tokens/day
-- Captures: ~10 per day
-- Cost: ~$3-9/month (GPT-4)
+- Active usage: 50 conversations/day
+- Captures: ~50 per day
+- Cost: ~$7.50-22.50/month (GPT-4)
 
 ### Cost Reduction
 
@@ -359,35 +464,26 @@ For best results:
 
 Reduces cost by 90% with slight quality decrease.
 
-**Increase Threshold**:
+**Use Claude**:
 
 ```jsonc
 {
-  "autoCaptureTokenThreshold": 20000
+  "memoryProvider": "anthropic",
+  "memoryModel": "claude-3-5-sonnet-20241022"
 }
 ```
 
-Halves capture frequency.
+Good balance of quality and cost.
 
-**Reduce Context Window**:
+**Disable User Learning**:
 
 ```jsonc
 {
-  "autoCaptureContextWindow": 2
+  "userMemoryAnalysisInterval": 0
 }
 ```
 
-Reduces tokens per capture.
-
-**Limit Max Memories**:
-
-```jsonc
-{
-  "autoCaptureMaxMemories": 5
-}
-```
-
-Reduces processing time and cost.
+Reduces batch analysis costs.
 
 ## Monitoring
 
@@ -404,18 +500,18 @@ memory({ mode: "auto-capture-stats" })
 Access statistics in web interface:
 
 1. Open `http://127.0.0.1:4747`
-2. Click "Statistics" tab
-3. View "Auto-Capture" section
+2. View timeline with linked prompts
+3. See capture statistics
 
 ### Logs
 
 Check OpenCode logs for capture events:
 
 ```
-[AutoCapture] Triggered at 10,000 tokens
-[AutoCapture] Analyzing 3 messages
-[AutoCapture] Extracted 8 memories
-[AutoCapture] Stored 5 user, 3 project memories
+[AutoCapture] Triggered on session idle
+[AutoCapture] Analyzing prompt: <prompt_id>
+[AutoCapture] Extracted memory: <memory_id>
+[AutoCapture] Linked prompt to memory
 ```
 
 ## Troubleshooting
@@ -427,6 +523,7 @@ Check OpenCode logs for capture events:
 ```jsonc
 {
   "autoCaptureEnabled": true,
+  "memoryProvider": "openai-chat",
   "memoryModel": "gpt-4",
   "memoryApiUrl": "https://api.openai.com/v1",
   "memoryApiKey": "sk-..."
@@ -442,99 +539,52 @@ curl https://api.openai.com/v1/models \
   -H "Authorization: Bearer sk-your-api-key"
 ```
 
-**Check Token Count**:
+**Check Logs**:
 
-Ensure conversation has reached minimum threshold:
-
-```typescript
-memory({ mode: "auto-capture-stats" })
-```
+Look for errors in OpenCode logs.
 
 ### No Memories Extracted
 
-**Increase Context Window**:
+**Check Skip Logic**:
 
-```jsonc
-{
-  "autoCaptureContextWindow": 5
-}
-```
-
-**Lower Threshold**:
-
-```jsonc
-{
-  "autoCaptureTokenThreshold": 5000
-}
-```
+System may be skipping non-technical conversations. This is expected behavior.
 
 **Check Conversation Quality**:
 
-Ensure conversations contain extractable information.
+Ensure conversations contain extractable technical information.
 
-### Too Many Memories
+**Force Capture**:
 
-**Reduce Max Memories**:
-
-```jsonc
-{
-  "autoCaptureMaxMemories": 5
-}
+```typescript
+memory({ mode: "capture-now" })
 ```
 
-**Increase Threshold**:
+### Prompts Not Linked
 
-```jsonc
-{
-  "autoCaptureTokenThreshold": 15000
-}
-```
+**Check Database**:
 
-**Enable Deduplication**:
+Verify `user_prompts.linked_memory_id` is populated.
 
-```jsonc
-{
-  "deduplicationEnabled": true
-}
-```
+**Check Web Interface**:
 
-### High API Costs
+Timeline should show link indicators.
 
-**Switch to Cheaper Model**:
+**Check Logs**:
 
-```jsonc
-{
-  "memoryModel": "gpt-3.5-turbo"
-}
-```
-
-**Increase Threshold**:
-
-```jsonc
-{
-  "autoCaptureTokenThreshold": 20000
-}
-```
-
-**Reduce Context Window**:
-
-```jsonc
-{
-  "autoCaptureContextWindow": 2
-}
-```
+Look for linking errors in logs.
 
 ## Best Practices
 
 ### Configuration
 
-**Start Conservative**:
+**Start with Defaults**:
 
 ```jsonc
 {
-  "autoCaptureTokenThreshold": 15000,
-  "autoCaptureMaxMemories": 5,
-  "autoCaptureContextWindow": 3
+  "autoCaptureEnabled": true,
+  "memoryProvider": "openai-chat",
+  "memoryModel": "gpt-4",
+  "userMemoryAnalysisInterval": 10
 }
 ```
 
@@ -570,46 +620,51 @@ Periodically check quality of auto-captured memories.
 
 Remove duplicate memories created by auto-capture.
 
-**Adjust Settings**:
+**Monitor Costs**:
 
-Fine-tune based on memory quality and cost.
+Track API usage and adjust settings if needed.
 
-## Advanced Usage
+## Migration from Token-Based
 
-### Custom Prompts
+### Remove Deprecated Options
 
-Modify extraction prompt (requires code changes):
+Delete these from your config:
 
-```typescript
-const prompt = `
-Extract important information from this conversation.
-Focus on: ${customFocus}
-Format: ${customFormat}
-`
-```
-
-### Selective Capture
-
-Capture only specific types:
-
-```typescript
-if (conversationContains("architecture")) {
-  memory({ mode: "capture-now" })
+```jsonc
+{
+  "autoCaptureTokenThreshold": 10000,
+  "autoCaptureMinTokens": 20000,
+  "autoCaptureMaxMemories": 10,
+  "autoCaptureSummaryMaxLength": 0,
+  "autoCaptureContextWindow": 3
 }
 ```
 
-### Integration with Workflows
+### Add New Options
 
-Trigger capture at specific points:
+Add these to your config:
 
-```typescript
-afterCodeReview(() => {
-  memory({ mode: "capture-now" })
-})
+```jsonc
+{
+  "memoryProvider": "openai-chat",
+  "userMemoryAnalysisInterval": 10,
+  "autoCaptureMaxIterations": 5,
+  "autoCaptureIterationTimeout": 30000
+}
 ```
+
+### Behavior Changes
+
+- **Old**: Captured multiple memories at token threshold
+- **New**: Captures single memory per prompt on session idle
+- **Old**: No prompt tracking
+- **New**: Full prompt-memory linking
+- **Old**: No skip logic
+- **New**: Automatic skip for non-technical content
 
 ## Next Steps
 
 - [Memory Operations](Memory-Operations) - Manual memory management
 - [Configuration Guide](Configuration-Guide) - All configuration options
+- [Web Interface](Web-Interface) - Unified timeline view
 - [Performance Tuning](Performance-Tuning) - Optimization strategies

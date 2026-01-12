@@ -10,6 +10,25 @@ Format: JSONC (JSON with comments)
 
 The configuration file is automatically created on first run with default values.
 
+## Breaking Changes (v2.0)
+
+**Removed Options** (no longer supported):
+
+- `autoCaptureTokenThreshold`
+- `autoCaptureMinTokens`
+- `autoCaptureMaxMemories`
+- `autoCaptureSummaryMaxLength`
+- `autoCaptureContextWindow`
+
+**New Options**:
+
+- `memoryProvider`
+- `userMemoryAnalysisInterval`
+- `autoCaptureMaxIterations`
+- `autoCaptureIterationTimeout`
+
+**Migration required**: Remove deprecated options from your config file.
+
 ## Complete Configuration Example
 
 ```jsonc
@@ -28,14 +47,13 @@ The configuration file is automatically created on first run with default values
   "deduplicationEnabled": true,
   "deduplicationSimilarityThreshold": 0.9,
   "autoCaptureEnabled": true,
+  "memoryProvider": "openai-chat",
   "memoryModel": "gpt-4",
   "memoryApiUrl": "https://api.openai.com/v1",
   "memoryApiKey": "",
-  "autoCaptureTokenThreshold": 10000,
-  "autoCaptureMinTokens": 20000,
-  "autoCaptureMaxMemories": 10,
-  "autoCaptureSummaryMaxLength": 0,
-  "autoCaptureContextWindow": 3,
+  "userMemoryAnalysisInterval": 10,
+  "autoCaptureMaxIterations": 5,
+  "autoCaptureIterationTimeout": 30000,
   "similarityThreshold": 0.6,
   "maxMemories": 5,
   "maxProjectMemories": 10,
@@ -238,8 +256,7 @@ Minimum cosine similarity for search results.
 
 Maximum user-scope memories to inject into context.
 
-```jsonc
-{
+```jsonc{
   "maxMemories": 5
 }
 ```
@@ -272,7 +289,25 @@ Enable automatic memory capture from conversations.
 }
 ```
 
-Requires `memoryModel`, `memoryApiUrl`, and `memoryApiKey` to be configured.
+Requires `memoryProvider`, `memoryModel`, `memoryApiUrl`, and `memoryApiKey` to be configured.
+
+### memoryProvider
+
+**Type**: `string`  
+**Default**: `openai-chat`
+
+AI provider for memory extraction.
+
+```jsonc
+{
+  "memoryProvider": "openai-chat"
+}
+```
+
+Supported providers:
+- `openai-chat`: OpenAI Chat Completions API
+- `anthropic`: Anthropic Messages API
+- `openai-responses`: OpenAI Responses API (experimental)
 
 ### memoryModel
 
@@ -290,8 +325,7 @@ AI model for memory extraction.
 
 Supported models:
 - OpenAI: `gpt-4`, `gpt-4-turbo`, `gpt-3.5-turbo`
-- Anthropic: `claude-3-opus`, `claude-3-sonnet`
-- Groq: `llama-3.1-70b`, `mixtral-8x7b`
+- Anthropic: `claude-3-5-sonnet-20241022`, `claude-3-opus-20240229`, `claude-3-sonnet-20240229`
 
 ### memoryApiUrl
 
@@ -324,79 +358,51 @@ API key for memory extraction service.
   "memoryApiKey": "sk-your-api-key-here"
 }
 ```
-autoCaptureTokenThreshold
 
-**Type**: `number`  
-**Default**: `10000`
-
-Token count threshold to trigger memory capture.
-
-```jsonc
-{
-  "autoCaptureTokenThreshold": 10000
-}
-```
-
-Lower values trigger more frequently but may capture less important information.
-
-### autoCaptureMinTokens
-
-**Type**: `number`  
-**Default**: `20000`
-
-Minimum total tokens before first capture attempt.
-
-```jsonc
-{
-  "autoCaptureMinTokens": 20000
-}
-```
-
-Prevents premature captures at conversation start.
-
-### autoCaptureMaxMemories
+### userMemoryAnalysisInterval
 
 **Type**: `number`  
 **Default**: `10`
 
-Maximum memories to extract per capture.
+Number of prompts between user learning analysis.
 
 ```jsonc
 {
-  "autoCaptureMaxMemories": 10
+  "userMemoryAnalysisInterval": 10
 }
 ```
 
-### autoCaptureSummaryMaxLength
+Set to `0` to disable user learning analysis.
+
+**Tuning**:
+- Lower (5): More frequent analysis, higher cost
+- Default (10): Balanced
+- Higher (20): Less frequent, lower cost
+
+### autoCaptureMaxIterations
 
 **Type**: `number`  
-**Default**: `0`
+**Default**: `5`
 
-Maximum length for memory summaries (0 = AI decides).
+Maximum retry iterations for capture.
 
 ```jsonc
 {
-  "autoCaptureSummaryMaxLength": 0
+  "autoCaptureMaxIterations": 5
 }
 ```
 
-Set to specific value (e.g., 200) to limit summary length.
-
-### autoCaptureContextWindow
+### autoCaptureIterationTimeout
 
 **Type**: `number`  
-**Default**: `3`
+**Default**: `30000`
 
-Number of recent messages to analyze for memory extraction.
+Timeout per iteration in milliseconds.
 
 ```jsonc
 {
-  "autoCaptureContextWindow": 3
-}
-```
-
-Higher values provide more context but increase API costs.
-
+  "autoCaptureIterationTimeout": 30000
+}\n
 ## Maintenance Settings
 
 ### autoCleanupEnabled
@@ -426,6 +432,8 @@ Number of days to retain memories before cleanup.
 ```
 
 Set to `0` to disable retention-based cleanup.
+
+**Protection**: Pinned memories and memories linked to prompts are never deleted.
 
 ### deduplicationEnabled
 
@@ -535,6 +543,7 @@ The system validates configuration on startup and logs warnings for:
 - Invalid threshold values (must be 0.0-1.0)
 - Invalid model names
 - Inaccessible storage paths
+- Deprecated options (v2.0)
 
 ## Hot Reload
 
@@ -587,8 +596,59 @@ Requires restart:
 }
 ```
 
+### For Low Cost
+
+```jsonc
+{
+  "memoryProvider": "openai-chat",
+  "memoryModel": "gpt-3.5-turbo",
+  "userMemoryAnalysisInterval": 20,
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2"
+}
+```
+
+## Migration from v1.x
+
+### Step 1: Remove Deprecated Options
+
+Delete these from your config:
+
+```jsonc
+{
+  "autoCaptureTokenThreshold": 10000,
+  "autoCaptureMinTokens": 20000,
+  "autoCaptureMaxMemories": 10,
+  "autoCaptureSummaryMaxLength": 0,
+  "autoCaptureContextWindow": 3
+}
+```
+
+### Step 2: Add New Options
+
+Add these to your config:
+
+```jsonc
+{
+  "memoryProvider": "openai-chat",
+  "userMemoryAnalysisInterval": 10,
+  "autoCaptureMaxIterations": 5,
+  "autoCaptureIterationTimeout": 30000
+}
+```
+
+### Step 3: Verify Configuration
+
+Check OpenCode logs for validation warnings.
+
+### Step 4: Test Auto-Capture
+
+```typescript
+memory({ mode: "auto-capture-stats" })
+```
+
 ## Next Steps
 
 - [Memory Operations](Memory-Operations) - Use the memory tool
 - [Auto-Capture System](Auto-Capture-System) - Automatic memory extraction
+- [Web Interface](Web-Interface) - Unified timeline view
 - [Performance Tuning](Performance-Tuning) - Optimization strategies
