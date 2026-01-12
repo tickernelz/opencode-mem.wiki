@@ -57,6 +57,97 @@ npm install
 npm run build
 ```
 
+### macOS: Extension Loading Error
+
+**Problem**: Plugin fails to load with error:
+
+```
+Error: This build of sqlite3 does not support dynamic extension loading
+    at loadExtension (unknown)
+    at load (/Users/xxx/.cache/opencode/node_modules/sqlite-vec/index.mjs:55:6)
+```
+
+**Root Cause**: 
+
+Apple's SQLite build on macOS disables extension loading for security reasons. Bun uses Apple's SQLite by default for ~50% better performance, but this prevents `sqlite-vec` from loading.
+
+**Solution**:
+
+**1. Install Homebrew SQLite**
+```bash
+brew install sqlite
+```
+
+**2. Find the library path**
+```bash
+brew --prefix sqlite
+```
+
+This will output something like:
+- Apple Silicon: `/opt/homebrew/opt/sqlite`
+- Intel Mac: `/usr/local/opt/sqlite`
+
+**3. Configure custom SQLite path**
+
+Edit `~/.config/opencode/opencode-mem.jsonc`:
+
+```jsonc
+{
+  "customSqlitePath": "/opt/homebrew/opt/sqlite/lib/libsqlite3.d```
+
+**Common paths:**
+- **Apple Silicon (M1/M2/M3)**: `/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib`
+- **Intel Mac**: `/usr/local/opt/sqlite/lib/libsqlite3.dylib`
+
+**4. Restart OpenCode**
+
+The plugin will now use Homebrew's SQLite which supports extension loading.
+
+**Auto-Detection**: If you don't configure `customSqlitePath`, the plugin will attempt to auto-detect Homebrew SQLite at common paths. However, manual configuration is recommended for reliability.
+
+**Verification**: After configuration, check the logs for:
+```
+Using custom SQLite library { path: "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib" }
+```
+
+Or if auto-detected:
+```
+Auto-detected and using Homebrew SQLite { path: "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib" }
+```
+
+**Still Not Working?**
+
+Verify Homebrew SQLite installation:
+```bash
+ls -la $(brew --prefix sqlite)/lib/libsqlite3.dylib
+```
+
+Check if the file exists:
+```bash
+file /opt/homebrew/opt/sqlite/lib/libsqlite3.dylib
+```
+
+Verify it's a valid library:
+```bash
+otool -L /opt/homebrew/opt/sqlite/lib/libsqlite3.dylib
+```
+
+**Alternative Path**: If your Homebrew installation is in a non-standard location:
+```bash
+find /usr/local /opt -name "libsqlite3.dylib" 2>/dev/null | grep homebrew
+```
+
+Then use the full path in your config.
+
+**Performance Note**: Using Homebrew SQLite on macOS may result in ~50% slower SQLite performance compared to Apple's optimized build. However, this is necessary for extension loading support.
+
+**Related Issues**:
+- [Bun Issue #5756](https://github.com/oven-sh/bun/issues/5756)
+- [sqlite-vec Issue #169](https://github.com/asg017/sqlite-vec/issues/169)
+- [Bun Documentation: Database.setCustomSQLite](https://bun.sh/docs/api/sqlite#setcustomsqlite)
+
+---
+
 ### SQLite Initialization Failed
 
 **Problem**: Database cannot be created or opened.
