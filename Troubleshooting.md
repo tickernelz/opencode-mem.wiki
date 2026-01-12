@@ -93,7 +93,9 @@ Edit `~/.config/opencode/opencode-mem.jsonc`:
 
 ```jsonc
 {
-  "customSqlitePath": "/opt/homebrew/opt/sqlite/lib/libsqlite3.d```
+  "customSqlitePath": "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib"
+}
+```
 
 **Common paths:**
 - **Apple Silicon (M1/M2/M3)**: `/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib`
