@@ -36,7 +36,7 @@ Add your first memory using the memory tool:
 memory({
   mode: "add",
   content: "I prefer TypeScript over JavaScript for all projects",
-  scope: "user",
+  ,
   type: "preference"
 })
 ```
@@ -49,7 +49,7 @@ Search for the memory you just added:
 memory({
   mode: "search",
   query: "programming language preference",
-  scope: "user"
+  
 })
 ```
 
@@ -85,7 +85,7 @@ Store project-specific information:
 memory({
   mode: "add",
   content: "This project uses React 18 with Vite and TypeScript",
-  scope: "project",
+  ,
   type: "architecture"
 })
 ```
@@ -95,7 +95,7 @@ memory({
 View recent memories by scope:
 
 ```typescript
-memory({ mode: "list", scope: "project", limit: 10 })
+memory({ mode: "list", limit: 10 })
 ```
 
 ### Delete Memory

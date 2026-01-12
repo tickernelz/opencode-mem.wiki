@@ -10,6 +10,44 @@ Format: JSONC (JSON with comments)
 
 The configuration file is automatically created on first run with default values.
 
+## Breaking Changes (v2.3)
+
+**User-Scoped Memories Completely Removed**:
+
+All memories are now project-scoped by default. User preferences are managed exclusively through the automatic user profile system.
+
+**Removed**:
+- `scope` parameter from all memory operations
+- `maxProjectMemories` config option (use `maxMemories` instead)
+
+**Renamed**:
+- `userMemoryAnalysisInterval` → `userProfileAnalysisInterval`
+
+**Migration Required**:
+
+```jsonc
+// OLD
+{
+  "userMemoryAnalysisInterval": 10,
+  "maxMemories": 5,
+}
+
+// NEW
+{
+  "userProfileAnalysisInterval": 10,
+  "maxMemories": 10
+}
+```
+
+Remove `scope` parameter from all memory operations:
+```typescript
+// OLD
+memory({ mode: "add", content: "...", scope: "project" })
+
+// NEW
+memory({ mode: "add", content: "..." })
+```
+
 ## Breaking Changes (v2.2)
 
 **User Profile System**:
@@ -43,7 +81,7 @@ User-scoped memories are deprecated in favor of structured user profiles.
 **New Options**:
 
 - `memoryProvider`
-- `userMemoryAnalysisInterval`
+- `userProfileAnalysisInterval`
 - `autoCaptureMaxIterations`
 - `autoCaptureIterationTimeout`
 
@@ -71,7 +109,7 @@ User-scoped memories are deprecated in favor of structured user profiles.
   "memoryModel": "gpt-4",
   "memoryApiUrl": "https://api.openai.com/v1",
   "memoryApiKey": "",
-  "userMemoryAnalysisInterval": 10,
+  "userProfileAnalysisInterval": 10,
   "userProfileMaxPreferences": 20,
   "userProfileMaxPatterns": 15,
   "userProfileMaxWorkflows": 10,
@@ -80,8 +118,7 @@ User-scoped memories are deprecated in favor of structured user profiles.
   "autoCaptureMaxIterations": 5,
   "autoCaptureIterationTimeout": 30000,
   "similarityThreshold": 0.6,
-  "maxMemories": 5,
-  "maxProjectMemories": 10,
+  "maxMemories": 10,
   "injectProfile": true,
   "keywordPatterns": [],
   "containerTagPrefix": "opencode",
@@ -276,28 +313,18 @@ Minimum cosine similarity for search results.
 
 ### maxMemories
 
-**Type**: `number`  
-**Default**: `5`
-
-Maximum user-scope memories to inject into context.
-
-```jsonc{
-  "maxMemories": 5
-}
-```
-
-### maxProjectMemories
-
-**Type**: `number`  
+**Type**: `number`
 **Default**: `10`
 
-Maximum project-scope memories to inject into context.
+Maximum memories to inject into context and return in search results.
 
 ```jsonc
 {
-  "maxProjectMemories": 10
+  "maxMemories": 10
 }
 ```
+
+Higher values provide more context but increase token usage. Lower values reduce context size.
 
 ## Auto-Capture Settings
 
@@ -384,7 +411,7 @@ API key for memory extraction service.
 }
 ```
 
-### userMemoryAnalysisInterval
+### userProfileAnalysisInterval
 
 **Type**: `number`  
 **Default**: `10`
@@ -393,7 +420,7 @@ Number of prompts between user learning analysis.
 
 ```jsonc
 {
-  "userMemoryAnalysisInterval": 10
+  "userProfileAnalysisInterval": 10
 }
 ```
 
@@ -671,7 +698,6 @@ Requires restart:
 {
   "similarityThreshold": 0.7,
   "maxMemories": 3,
-  "maxProjectMemories": 5,
   "embeddingModel": "Xenova/all-MiniLM-L6-v2"
 }
 ```
@@ -682,7 +708,6 @@ Requires restart:
 {
   "similarityThreshold": 0.5,
   "maxMemories": 10,
-  "maxProjectMemories": 20,
   "embeddingModel": "Xenova/bge-large-en-v1.5"
 }
 ```
@@ -704,7 +729,7 @@ Requires restart:
 {
   "memoryProvider": "openai-chat",
   "memoryModel": "gpt-3.5-turbo",
-  "userMemoryAnalysisInterval": 20,
+  "userProfileAnalysisInterval": 20,
   "embeddingModel": "Xenova/all-MiniLM-L6-v2"
 }
 ```
@@ -732,7 +757,7 @@ Add these to your config:
 ```jsonc
 {
   "memoryProvider": "openai-chat",
-  "userMemoryAnalysisInterval": 10,
+  "userProfileAnalysisInterval": 10,
   "autoCaptureMaxIterations": 5,
   "autoCaptureIterationTimeout": 30000
 }

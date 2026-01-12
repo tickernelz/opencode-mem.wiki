@@ -29,7 +29,7 @@ Store new information with scope and metadata.
 memory({
   mode: "add",
   content: "This project uses React 18 with Vite",
-  scope: "project"
+  
 })
 ```
 
@@ -39,7 +39,7 @@ memory({
 memory({
   mode: "add",
   content: "User prefers TypeScript over JavaScript",
-  scope: "user"
+  
 })
 // Returns error: "User-scoped memories are deprecated"
 ```
@@ -50,7 +50,7 @@ memory({
 memory({
   mode: "add",
   content: "This project uses React 18 with Vite",
-  scope: "project",
+  ,
   type: "architecture"
 })
 ```
@@ -83,7 +83,7 @@ Common types (flexible string):
 memory({
   mode: "add",
   content: "API uses REST with JWT authentication",
-  scope: "project",
+  ,
   type: "architecture"
 })
 ```
@@ -94,7 +94,7 @@ memory({
 memory({
   mode: "add",
   content: "Fixed memory leak by clearing interval in useEffect cleanup",
-  scope: "project",
+  ,
   type: "bug-fix"
 })
 ```
@@ -113,7 +113,7 @@ Find memories using vector similarity search.
 memory({
   mode: "search",
   query: "What are my coding preferences?",
-  scope: "user"
+  
 })
 ```
 
@@ -149,7 +149,7 @@ Find coding style:
 memory({
   mode: "search",
   query: "code formatting preferences",
-  scope: "user"
+  
 })
 ```
 
@@ -159,7 +159,7 @@ Find project tech stack:
 memory({
   mode: "search",
   query: "what technologies does this project use",
-  scope: "project"
+  
 })
 ```
 
@@ -287,7 +287,7 @@ Retrieve recent memories by scope.
 ```typescript
 memory({
   mode: "list",
-  scope: "user",
+  ,
   limit: 10
 })
 ```
@@ -305,7 +305,7 @@ List recent user memories:
 ```typescript
 memory({
   mode: "list",
-  scope: "user",
+  ,
   limit: 5
 })
 ```
@@ -315,7 +315,7 @@ List all project memories:
 ```typescript
 memory({
   mode: "list",
-  scope: "project",
+  ,
   limit: 100
 })
 ```
@@ -348,7 +348,7 @@ Get memory IDs from:
 ### Example
 
 ```typescript
-memory({ mode: "list", scope: "user", limit: 5 })
+memory({ mode: "list", limit: 5 })
 ```
 
 Output includes IDs:
@@ -470,7 +470,7 @@ Auto-Capture Statistics:
 memory({
   mode: "add",
   content: "User prefers 2-space indentation for TypeScript files",
-  scope: "user"
+  
 })
 ```
 
@@ -480,7 +480,7 @@ memory({
 memory({
   mode: "add",
   content: "API rate limit is 100 requests per minute, implemented using Redis",
-  scope: "project"
+  
 })
 ```
 
@@ -563,9 +563,9 @@ Add multiple memories:
 
 ```typescript
 const memories = [
-  { content: "Prefers functional components", scope: "user" },
-  { content: "Uses React hooks exclusively", scope: "user" },
-  { content: "Avoids class components", scope: "user" }
+  { content: "Prefers functional components" },
+  { content: "Uses React hooks exclusively" },
+  { content: "Avoids class components" }
 ]
 
 memories.forEach(mem => memory({ mode: "add", ...mem }))
@@ -579,14 +579,14 @@ Store only if not exists:
 const results = memory({
   mode: "search",
   query: "TypeScript preference",
-  scope: "user"
+  
 })
 
 if (results.length === 0) {
   memory({
     mode: "add",
     content: "Prefers TypeScript over JavaScript",
-    scope: "user"
+    
   })
 }
 ```
@@ -596,14 +596,14 @@ if (results.length === 0) {
 Move memories between scopes:
 
 ```typescript
-const userMems = memory({ mode: "list", scope: "user" })
+const userMems = memory({ mode: "list" })
 
 userMems.forEach(mem => {
   if (mem.content.includes("project-specific")) {
     memory({
       mode: "add",
       content: mem.content,
-      scope: "project"
+      
     })
     memory({ mode: "forget", memoryId: mem.id })
   }

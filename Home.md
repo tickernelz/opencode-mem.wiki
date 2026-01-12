@@ -2,6 +2,17 @@
 
 Welcome to the OpenCode Memory documentation. This wiki provides comprehensive guides for installation, configuration, and usage of the persistent memory system for AI coding agents.
 
+## What's New in v2.3
+
+**Major Changes**:
+- **User-Scoped Memories Removed**: All memories are now project-scoped by default
+- **Simplified Configuration**: Consolidated `maxMemories` (removed `maxProjectMemories`)
+- **Renamed Settings**: `userMemoryAnalysisInterval` → `userProfileAnalysisInterval`
+- **Cleaner API**: Removed `scope` parameter from all memory operations
+- **Streamlined UI**: Simplified stats and forms (no more user/project distinction)
+
+**Breaking Changes**: See [Configuration Guide](Configuration-Guide#breaking-changes-v23) for migration instructions.
+
 ## What's New in v2.2
 
 **Major Changes**:
@@ -11,8 +22,6 @@ Welcome to the OpenCode Memory documentation. This wiki provides comprehensive g
 - **Confidence Decay**: Automatic preference confidence decay over time
 - **Web UI Profile Viewer**: New interface for viewing profile and changelog
 
-**Breaking Changes**: User-scoped `addMemory` is deprecated. See [Configuration Guide](Configuration-Guide#breaking-changes-v22) for migration.
-
 ## What's New in v2.0
 
 **Major Changes**:
@@ -21,10 +30,6 @@ Welcome to the OpenCode Memory documentation. This wiki provides comprehensive g
 - **Prompt-Memory Linking**: Bidirectional links between prompts and generated memories
 - **User Learning System**: Analyzes user patterns from conversation history
 - **Multi-Provider AI**: Support for OpenAI, Anthropic, and OpenAI-compatible APIs
-- **Cascade Delete**: Delete linked prompt-memory pairs together
-- **Protected Cleanup**: Linked memories are protected from auto-deletion
-
-**Breaking Changes**: See [Configuration Guide](Configuration-Guide#breaking-changes-v20) for migration instructions.
 
 ## Quick Navigation
 
@@ -34,12 +39,13 @@ Welcome to the OpenCode Memory documentation. This wiki provides comprehensive g
 - [Configuration Guide](Configuration-Guide) - Complete configuration reference
 
 ### Core Features
-- [User Profile System](User-Profile) - Structured learning system
+- [User Profile System](User-Profile-System) - Automatic learning system
 - [Memory Operations](Memory-Operations) - Using the memory tool
 - [Web Interface](Web-Interface) - Managing memories through the UI
 - [Auto-Capture System](Auto-Capture-System) - Automatic memory extraction
 
 ### Advanced Topics
+- [API Reference](API-Reference) - REST API and tool reference
 - [Embedding Models](Embedding-Models) - Local and API-based models
 - [Performance Tuning](Performance-Tuning) - Optimization strategies
 
@@ -52,14 +58,13 @@ OpenCode Memory is a plugin that provides AI coding agents with persistent memor
 
 ### Key Capabilities
 
-- **Dual Scopes**: Separate user-level and project-level memory contexts
-- **Structured User Profile**: Preferences, patterns, workflows, and skill assessment
+- **Project Memory System**: Persistent storage for project-specific knowledge
+- **Structured User Profile**: Automatic learning of preferences, patterns, workflows, and skills
 - **Vector Search**: Fast similarity-based retrieval
 - **Unified Timeline**: Browse memories and prompts together
 - **Prompt Linking**: Track memory origins with bidirectional links
 - **Web Interface**: Full-featured UI for memory management
 - **Auto-Capture**: Intelligent prompt-based memory extraction
-- **User Learning**: Batch analysis of user patterns and preferences
 - **Local-First**: All data stored on your machine
 - **Zero Config**: Works out of the box with sensible defaults
 
